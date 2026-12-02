@@ -1031,10 +1031,6 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
         with self._lock:
             return list(self._entries)
 
-    def save_base_url(self, entry: PooledCredential, base_url: str) -> PooledCredential:
-        """*entry* moved to *base_url*, saved to its row."""
-        return self._adopt(entry, base_url=base_url)
-
     def _is_sole_credential(self) -> bool:
         """DEAD entries never re-enter rotation, so <=1 non-DEAD entry means nothing to rotate to."""
         return sum(1 for e in self._entries if e.last_status != STATUS_DEAD) <= 1
@@ -2155,7 +2151,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
             return None
         return next_entry
 
-    def mark_exhausted_and_rotate(
+    def _mark_exhausted_and_pick_next(
         self,
         *,
         status_code: Optional[int],
